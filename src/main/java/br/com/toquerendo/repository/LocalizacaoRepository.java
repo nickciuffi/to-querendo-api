@@ -8,4 +8,6 @@ import java.util.Optional;
 public interface LocalizacaoRepository extends JpaRepository<Localizacao, Long> {
 
     Optional<Localizacao> findByUsuarioEmail(String email);
+
+    Optional<Localizacao> findByIdUsuario(Long idsUsuario);
 }

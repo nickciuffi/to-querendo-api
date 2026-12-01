@@ -13,11 +13,7 @@ import br.com.toquerendo.entity.Vendedor;
 import br.com.toquerendo.enums.CategoriaUsuarioEnum;
 import br.com.toquerendo.exception.IntencaoCompraNaoEncontradaException;
 import br.com.toquerendo.exception.ProdutoNaoEncontradoException;
-import br.com.toquerendo.repository.IntencaoCompraRepository;
-import br.com.toquerendo.repository.ProdutoBaseRepository;
-import br.com.toquerendo.repository.ProdutoEspecificoRepository;
-import br.com.toquerendo.repository.UsuarioRepository;
-import br.com.toquerendo.repository.VendedorRepository;
+import br.com.toquerendo.repository.*;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -59,6 +55,9 @@ class IntencaoCompraServiceImplTest {
 
     @Mock
     private VendedorRepository vendedorRepository;
+
+    @Mock
+    private LocalizacaoRepository localizacaoRepository;
 
     @InjectMocks
     private IntencaoCompraServiceImpl intencaoCompraService;
