@@ -4,20 +4,12 @@ import br.com.toquerendo.dto.input.ConcluirIntencaoCompraInputDto;
 import br.com.toquerendo.dto.input.CriarIntencaoCompraInputDto;
 import br.com.toquerendo.dto.output.BanhistaComIntencoesOutputDto;
 import br.com.toquerendo.dto.output.IntencaoCompraOutputDto;
-import br.com.toquerendo.entity.IntencaoCompra;
-import br.com.toquerendo.entity.Praia;
-import br.com.toquerendo.entity.ProdutoBase;
-import br.com.toquerendo.entity.Usuario;
-import br.com.toquerendo.entity.Vendedor;
+import br.com.toquerendo.entity.*;
 import br.com.toquerendo.enums.CategoriaUsuarioEnum;
 import br.com.toquerendo.exception.IntencaoCompraJaExistente;
 import br.com.toquerendo.exception.IntencaoCompraNaoEncontradaException;
 import br.com.toquerendo.exception.ProdutoNaoEncontradoException;
-import br.com.toquerendo.repository.IntencaoCompraRepository;
-import br.com.toquerendo.repository.ProdutoBaseRepository;
-import br.com.toquerendo.repository.ProdutoEspecificoRepository;
-import br.com.toquerendo.repository.UsuarioRepository;
-import br.com.toquerendo.repository.VendedorRepository;
+import br.com.toquerendo.repository.*;
 import br.com.toquerendo.service.IntencaoCompraService;
 import br.com.toquerendo.utils.SecurityUtils;
 import lombok.AllArgsConstructor;
@@ -25,9 +17,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
@@ -43,6 +34,8 @@ public class IntencaoCompraServiceImpl implements IntencaoCompraService {
     private final ProdutoEspecificoRepository produtoEspecificoRepository;
 
     private final VendedorRepository vendedorRepository;
+
+    private final LocalizacaoRepository localizacaoRepository;
 
     public IntencaoCompraOutputDto criarIntencaoCompra(CriarIntencaoCompraInputDto input) {
         Usuario usuario = buscarUsuarioLogado();
@@ -97,7 +90,12 @@ public class IntencaoCompraServiceImpl implements IntencaoCompraService {
                         Collectors.toList()));
 
         return intencoesPorBanhista.values().stream()
-                .map(grupo -> BanhistaComIntencoesOutputDto.fromEntities(grupo.get(0).getUsuario(), grupo))
+                .map(grupo -> {
+                    Usuario usuario = grupo.get(0).getUsuario();
+                    Localizacao locUser = localizacaoRepository.findByIdUsuario(usuario.getId()).orElse(new Localizacao());
+                    return BanhistaComIntencoesOutputDto.fromEntities(
+                            usuario, locUser, grupo);
+                })
                 .toList();
     }
 
